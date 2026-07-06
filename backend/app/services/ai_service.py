@@ -1,4 +1,4 @@
-from app.domain.models import AiDiagnosticsRequest, AiDiagnosticsResponse
+from app.domain.models import AiDiagnosticsRequest, AiDiagnosticsResponse, AiQuestionRequest, AiQuestionResponse
 from app.providers.ai.base import AiProvider
 
 
@@ -8,4 +8,7 @@ class AiDiagnosticsService:
 
     async def analyze(self, request: AiDiagnosticsRequest) -> AiDiagnosticsResponse:
         return await self.provider.analyze(request)
+
+    async def ask(self, request: AiQuestionRequest) -> AiQuestionResponse:
+        return await self.provider.ask(request)
 

@@ -80,6 +80,8 @@ class PsutilMetricsProvider(MetricsProvider):
 
     def get_network_stats(self) -> NetworkStats:
         current = psutil.net_io_counters()
+        if current is None:
+            return NetworkStats(bytes_sent=0, bytes_recv=0, packets_sent=0, packets_recv=0)
         now = time.monotonic()
         elapsed = max(now - self._last_net_time, 0.001)
         stats = NetworkStats(
@@ -95,8 +97,45 @@ class PsutilMetricsProvider(MetricsProvider):
         return stats
 
     def get_disk_stats(self) -> DiskMetrics:
-        usage = psutil.disk_usage(os.path.abspath(os.sep))
-        return DiskMetrics(total=usage.total, used=usage.used, free=usage.free, usage_percent=usage.percent)
+        usages = self._mounted_disk_usages()
+        if not usages:
+            usage = psutil.disk_usage(os.path.abspath(os.sep))
+            usages = [usage]
+
+        total = sum(usage.total for usage in usages)
+        used = sum(usage.used for usage in usages)
+        free = sum(usage.free for usage in usages)
+        usage_percent = (used / total * 100) if total else 0
+        return DiskMetrics(total=total, used=used, free=free, usage_percent=usage_percent)
+
+    @staticmethod
+    def _mounted_disk_usages() -> list:
+        usages = []
+        seen_devices: set[str] = set()
+        skip_options = {"cdrom", "ro"}
+
+        try:
+            partitions = psutil.disk_partitions(all=False)
+        except (OSError, PermissionError):
+            return usages
+
+        for partition in partitions:
+            options = {option.strip().lower() for option in partition.opts.split(",") if option.strip()}
+            if skip_options.intersection(options):
+                continue
+
+            device_key = partition.device.lower() if partition.device else partition.mountpoint.lower()
+            if device_key in seen_devices:
+                continue
+
+            try:
+                usage = psutil.disk_usage(partition.mountpoint)
+            except (FileNotFoundError, OSError, PermissionError):
+                continue
+
+            seen_devices.add(device_key)
+            usages.append(usage)
+        return usages
 
     @staticmethod
     def _load_average() -> tuple[float, float, float] | None:

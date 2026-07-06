@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pulse</title>
+    <link rel="stylesheet" href="/static/styles.css?v=dashboard-refresh-11" />
+  </head>
+  <body>
+    <div id="root">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div>
+            <div class="brand-title">Pulse</div>
+            <div class="brand-subtitle">System diagnostics</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="processes">Processes</button>
+          <button class="nav-item" data-view="alerts">Alerts</button>
+          <button class="nav-item" data-view="system">System Info</button>
+          <button class="nav-item" data-view="ai">AI Insights</button>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Live System Dashboard</h1>
+            <p id="page-subtitle">Waiting for telemetry</p>
+          </div>
+        </header>
+        <section id="content" class="content">
+          <div class="empty-state">Loading Pulse...</div>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js?v=dashboard-refresh-11" defer></script>
+  </body>
+</html>

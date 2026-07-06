@@ -7,9 +7,10 @@ class Settings(BaseSettings):
     app_name: str = "Pulse"
     environment: str = "development"
     cors_origins: str = "http://localhost:3000"
+    database_url: str = "postgresql://localhost/pulse"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-1.5-flash"
-    metrics_history_seconds: int = 600
+    gemini_model: str = "gemini-2.5-flash-lite"
+    metrics_history_limit: int = 600
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
@@ -21,4 +22,3 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

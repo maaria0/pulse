@@ -37,5 +37,8 @@ class MetricsService:
             active_alerts=self.alert_service.active(),
             alert_thresholds=self.alert_service.thresholds(),
             history=self.history_repository.list(),
-            meta={"process_count": len(processes)},
+            meta={
+                "history_storage": self.history_repository.storage_mode,
+                "process_count": len(processes),
+            },
         )

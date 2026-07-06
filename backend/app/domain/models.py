@@ -120,6 +120,7 @@ class AiDiagnosticsRequest(BaseModel):
     current_metrics: SystemMetrics
     top_processes: list[ProcessInfo] = Field(default_factory=list)
     active_alerts: list[Alert] = Field(default_factory=list)
+    history: list[HistoryPoint] = Field(default_factory=list)
 
 
 class AiDiagnosticsResponse(BaseModel):
@@ -127,6 +128,18 @@ class AiDiagnosticsResponse(BaseModel):
     likely_causes: list[str]
     recommendations: list[str]
     risk_level: RiskLevel
+
+
+class AiQuestionRequest(BaseModel):
+    current_metrics: SystemMetrics
+    top_processes: list[ProcessInfo] = Field(default_factory=list)
+    active_alerts: list[Alert] = Field(default_factory=list)
+    history: list[HistoryPoint] = Field(default_factory=list)
+    question: str
+
+
+class AiQuestionResponse(BaseModel):
+    answer: str
 
 
 class StreamPayload(BaseModel):

@@ -12,12 +12,17 @@ from app.services.metrics_service import MetricsService
 
 @lru_cache
 def get_alert_repository() -> AlertRepository:
-    return AlertRepository()
+    settings = get_settings()
+    return AlertRepository(database_url=settings.database_url)
 
 
 @lru_cache
 def get_history_repository() -> MetricsHistoryRepository:
-    return MetricsHistoryRepository(max_seconds=get_settings().metrics_history_seconds)
+    settings = get_settings()
+    return MetricsHistoryRepository(
+        database_url=settings.database_url,
+        history_limit=settings.metrics_history_limit,
+    )
 
 
 @lru_cache
@@ -40,4 +45,3 @@ def get_ai_service() -> AiDiagnosticsService:
     settings = get_settings()
     provider = GeminiAiProvider(api_key=settings.gemini_api_key, model_name=settings.gemini_model)
     return AiDiagnosticsService(provider)
-
